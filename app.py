@@ -76,6 +76,69 @@ def get_background_css() -> str:
         padding-right: 2rem !important;
         box-shadow: 0 10px 35px rgba(7,95,134,0.05);
     }}
+
+    /* Deployment-safe layout: no admin sidebar in the student-facing site */
+    [data-testid="stSidebar"],
+    [data-testid="collapsedControl"],
+    [data-testid="stSidebarCollapsedControl"] {
+        display: none !important;
+    }
+
+    [data-testid="stAppViewContainer"],
+    [data-testid="stMain"],
+    section.main {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    .block-container {
+        width: min(94vw, 980px) !important;
+        max-width: 980px !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+        padding-left: 1.4rem !important;
+        padding-right: 1.4rem !important;
+        overflow: visible !important;
+    }
+
+    [data-testid="stHorizontalBlock"] {
+        width: 100% !important;
+        gap: 0.8rem !important;
+    }
+
+    [data-testid="stColumn"] {
+        min-width: 0 !important;
+        width: auto !important;
+        overflow: visible !important;
+    }
+
+    .assistant-header,
+    .welcome-box,
+    [data-testid="stChatMessage"],
+    [data-testid="stChatInput"] {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    @media (max-width: 700px) {
+        .block-container {
+            width: 96vw !important;
+            padding-left: 0.75rem !important;
+            padding-right: 0.75rem !important;
+        }
+
+        .assistant-title {
+            font-size: 1.65rem !important;
+        }
+
+        [data-testid="stHorizontalBlock"] {
+            flex-wrap: wrap !important;
+        }
+    }
+
     </style>
     """
 
@@ -521,17 +584,15 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-home_col1, home_col2 = st.columns([1, 6])
-with home_col1:
-    if st.button("⌂ الرئيسية", use_container_width=True):
-        st.session_state.messages = [
-            {
-                "role": "assistant",
-                "content": "مرحبًا بك 👋 أنا مساعدك الذكي في كليات الخليج. كيف أقدر أساعدك اليوم؟",
-                "sources": [],
-            }
-        ]
-        st.rerun()
+if st.button("⌂ الرئيسية", key="home_button"):
+    st.session_state.messages = [
+        {
+            "role": "assistant",
+            "content": "مرحبًا بك 👋 أنا مساعدك الذكي في كليات الخليج. كيف أقدر أساعدك اليوم؟",
+            "sources": [],
+        }
+    ]
+    st.rerun()
 
 api_key = get_api_key()
 client = get_client(api_key)
@@ -551,28 +612,6 @@ except APIConnectionError:
 except Exception as error:
     st.error(f"تعذر تجهيز قاعدة المعرفة: {error}")
     st.stop()
-
-# Admin-only controls stay in the collapsed sidebar so the student UI remains clean.
-with st.sidebar:
-    st.markdown("### ⚙️ إدارة المساعد")
-    st.caption(f"قاعدة المعرفة: {len(indexed_files)} ملف/ملفات")
-
-    if st.button("تحديث قاعدة المعرفة", use_container_width=True):
-        try:
-            with st.spinner("جاري رفع الملفات وفهرستها من جديد..."):
-                vector_store_id, indexed_files = ensure_knowledge_base(
-                    client,
-                    force=True,
-                )
-            st.session_state.messages = []
-            st.success("تم تحديث قاعدة المعرفة.")
-            st.rerun()
-        except Exception as error:
-            st.error(f"تعذر التحديث: {error}")
-
-    if st.button("مسح المحادثة", use_container_width=True):
-        st.session_state.messages = []
-        st.rerun()
 
 if "messages" not in st.session_state:
     st.session_state.messages = [
