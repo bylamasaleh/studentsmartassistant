@@ -80,20 +80,20 @@ def get_background_css() -> str:
     /* Deployment-safe layout: no admin sidebar in the student-facing site */
     [data-testid="stSidebar"],
     [data-testid="collapsedControl"],
-    [data-testid="stSidebarCollapsedControl"] {
+    [data-testid="stSidebarCollapsedControl"] {{
         display: none !important;
-    }
+    }}
 
     [data-testid="stAppViewContainer"],
     [data-testid="stMain"],
-    section.main {
+    section.main {{
         margin-left: 0 !important;
         margin-right: 0 !important;
         width: 100% !important;
         max-width: 100% !important;
-    }
+    }}
 
-    .block-container {
+    .block-container {{
         width: min(94vw, 980px) !important;
         max-width: 980px !important;
         margin-left: auto !important;
@@ -101,43 +101,43 @@ def get_background_css() -> str:
         padding-left: 1.4rem !important;
         padding-right: 1.4rem !important;
         overflow: visible !important;
-    }
+    }}
 
-    [data-testid="stHorizontalBlock"] {
+    [data-testid="stHorizontalBlock"] {{
         width: 100% !important;
         gap: 0.8rem !important;
-    }
+    }}
 
-    [data-testid="stColumn"] {
+    [data-testid="stColumn"] {{
         min-width: 0 !important;
         width: auto !important;
         overflow: visible !important;
-    }
+    }}
 
     .assistant-header,
     .welcome-box,
     [data-testid="stChatMessage"],
-    [data-testid="stChatInput"] {
+    [data-testid="stChatInput"] {{
         width: 100% !important;
         max-width: 100% !important;
         box-sizing: border-box !important;
-    }
+    }}
 
-    @media (max-width: 700px) {
-        .block-container {
+    @media (max-width: 700px) {{
+        .block-container {{
             width: 96vw !important;
             padding-left: 0.75rem !important;
             padding-right: 0.75rem !important;
-        }
+        }}
 
-        .assistant-title {
+        .assistant-title {{
             font-size: 1.65rem !important;
-        }
+        }}
 
-        [data-testid="stHorizontalBlock"] {
+        [data-testid="stHorizontalBlock"] {{
             flex-wrap: wrap !important;
-        }
-    }
+        }}
+    }}
 
     </style>
     """
