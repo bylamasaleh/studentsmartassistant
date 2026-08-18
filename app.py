@@ -19,7 +19,7 @@ st.set_page_config(
 )
 
 BASE_DIR = Path(__file__).resolve().parent
-DATA_DIR = BASE_DIR / "data"
+DATA_DIR = BASE_DIR
 INDEX_FILE = BASE_DIR / ".streamlit" / "knowledge_base.json"
 MODEL = "gpt-5.6-luna"
 LOGO_FILE = BASE_DIR / "f0PlWCV6_400x400.jpg"
@@ -33,6 +33,13 @@ SUPPORTED_EXTENSIONS = {
     ".docx",
     ".pptx",
     ".html",
+}
+
+KNOWLEDGE_EXCLUDE = {
+    "requirements.txt",
+    "README.md",
+    "README",
+    "LICENSE",
 }
 NO_ANSWER = (
     "لا توجد معلومات كافية للإجابة عن هذا السؤال في الملفات المعتمدة حاليًا. "
@@ -260,13 +267,13 @@ def get_client(api_key: str) -> OpenAI:
 
 
 def knowledge_files() -> list[Path]:
-    """Return supported knowledge files that are stored by the app owner."""
-    DATA_DIR.mkdir(exist_ok=True)
+    """Return approved knowledge files stored beside app.py."""
     return sorted(
         path
-        for path in DATA_DIR.rglob("*")
+        for path in DATA_DIR.iterdir()
         if path.is_file()
         and not path.name.startswith(".")
+        and path.name not in KNOWLEDGE_EXCLUDE
         and path.suffix.lower() in SUPPORTED_EXTENSIONS
     )
 
@@ -341,7 +348,7 @@ def create_knowledge_base(client: OpenAI, files: list[Path], fingerprint: str) -
 def ensure_knowledge_base(client: OpenAI, force: bool = False) -> tuple[str, list[Path]]:
     files = knowledge_files()
     if not files:
-        st.error("مجلد data فارغ. ضعي ملفات اللوائح والمعلومات داخله ثم أعيدي التشغيل.")
+        st.error("لم يتم العثور على ملفات معرفة معتمدة بجانب app.py. ارفعي ملفات PDF أو JSON أو TXT ثم أعيدي التشغيل.")
         st.stop()
 
     fingerprint = files_fingerprint(files)
